@@ -123,8 +123,8 @@ void init_EXTI13 (void) {
     EXTI->IMR &= ~EXTI_IMR_MR13_Msk; //Limpiar
     EXTI->IMR |= EXTI_IMR_MR13_Msk; //Ponemos un 1 en el pin = no enmascarado, lo que significa que puede recibir la solicitud de interrupción del botón y enviarla al NVIC
     EXTI->FTSR &= ~EXTI_FTSR_TR13_Msk;
-    EXTI->FTSR |= EXTI_FTSR_TR13_Msk;
-    EXTI->PR &= ~EXTI_PR_PR13_Msk;
+    EXTI->FTSR |= EXTI_FTSR_TR13_Msk; //Activamos el flanco descendente, es decir, se genera un evento cuando el bit pasa de 1 a 0.
+    EXTI->PR &= ~EXTI_PR_PR13_Msk; //Limpio el Pending Register, aquel que registra los eventos pendientes
     EXTI->PR |= EXTI_PR_PR13_Msk;
 
     //Registramos y matriculamos la interrupción en IRQ_EXTI13
@@ -136,7 +136,7 @@ void init_TIMER(void) {
     RCC->APB1ENR &= ~(RCC_APB1ENR_TIM2EN_Msk);
     RCC->APB1ENR |= RCC_APB1ENR_TIM2EN_Msk;
 
-    TIM2->CR1 &= ~(TIM_CR1_DIR_Msk);
+    TIM2->CR1 &= ~(TIM_CR1_DIR_Msk); //contador ascendente
 
     TIM2->CR1 |= TIM_CR1_ARPE_Msk; //El contador se reinicia automáticamente cuando llega al valor de ARR
 
@@ -177,7 +177,7 @@ void TIM2_IRQHandler(void) {
         TIM2->SR &= ~TIM_SR_UIF_Msk; //Baja la bandera
 
         GPIOA->ODR ^= GPIO_ODR_OD5; //Cambia el estado del pin PA5, ^= es un XOR, 0 XOR 0 es 0, 0 XOR 1 es 1, y 1 XOR 1 es 0
-        //EN este caso, el OD5 está en 0, y se aplicó una máscara con un 1 en su posición, por lo que queda en 1
-        //ESto se actualiza en intervalor de tiempo, por lo que se verá como un parpadeo en el LED.
+        //En este caso, el OD5 está en 0, y se aplicó una máscara con un 1 en su posición, por lo que queda en 1
+        //Esto se actualiza en intervalo de tiempo, por lo que se verá como un parpadeo en el LED.
     }
 }

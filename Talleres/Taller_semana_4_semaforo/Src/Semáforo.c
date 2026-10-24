@@ -17,12 +17,12 @@
  */
 
 #include "stm32f4xx.h"
+#include "stm32f411xe.h"
 #include <stdint.h>
 
 uint8_t estado_actual = 0;
 
 void init_GPIOA(void);
-
 
 int main(void)
 {
