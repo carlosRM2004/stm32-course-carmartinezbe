@@ -52,8 +52,8 @@ Para evitarlo, en cada refresco el programa sigue siempre el mismo orden: primer
 // pin 5  -> D    -> PC12
 // pin 6  -> DIG4 -> PB7 (unidades)
 // pin 7  -> B    -> PB8
-// pin 8  -> DIG3 -> PB9  (decenas)
-// pin 9  -> DIG2 -> PC1  (centenas)
+// pin 8  -> DIG3 -> PB9 (decenas)
+// pin 9  -> DIG2 -> PC1 (centenas)
 // pin 10 -> F    -> PC9
 // pin 11 -> A    -> PC8
 // pin 12 -> DIG1 -> PC6 (millares)
@@ -64,7 +64,7 @@ volatile uint32_t ms = 0;  //Sube 1 cada milisegundo (la actualiza SysTick)
 volatile uint32_t t_inc = 0;  // instante del último incremento aceptado
 volatile uint32_t t_dec = 0;  // instante del último decremento aceptado
 
-#define PERIODO_REFRESCO_MS 2 //EStablecido en 2 ms, nos da una tasa rápida de refresco en el SysTick
+#define PERIODO_REFRESCO_MS 2 //Establecido en 2 ms, nos da una tasa rápida de refresco en el SysTick
 
 uint8_t cuenta_refresco = 0;
 
@@ -184,12 +184,13 @@ void init_gpio() {
     GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD0_Msk); //Sin pull-up ni pull-down
 
     //GPIOA6 para señal PWM
-
+    /*
     GPIOA->MODER |= (0b01 << GPIO_MODER_MODER6_Pos);
     GPIOA->OTYPER &= ~GPIO_OTYPER_OT6;
     GPIOA->OSPEEDR &= ~GPIO_OSPEEDR_OSPEED6;
     GPIOA->PUPDR &= ~GPIO_PUPDR_PUPD6;
     GPIOA->ODR |= GPIO_ODR_OD6;
+    */
 
     //Configuración del pin 7 del GPIOB, conectado a un ánodo común (pin 6, dígito 4)
 
@@ -312,7 +313,7 @@ void init_tim11() {
 
     TIM11->CNT = 0; //el contador inicia en 0
     TIM11->PSC = 16000 - 1; //Se configura una frecuencia de 1 KHz, es decir, hay un cambio cada 1 ms
-    TIM11->ARR = 100 - 1; //Se divide el valor de frecuencia entre 1000 para obtener un periodo de 1s, entonces, cuando
+    TIM11->ARR = 100 - 1; //Se divide el valor de frecuencia entre 100 para obtener un periodo de 100 ms, entonces, cuando
     //el contador llegue a 1s, se levanta la bandera de interrupción y se reinicia el contador (desbordamiento)
 
     TIM11->CR1 |= TIM_CR1_ARPE; //Habilita la precarga del ARR
@@ -323,7 +324,7 @@ void init_tim11() {
 
     TIM11->CR1 |= TIM_CR1_CEN; //Se inicia el timer
 }
-
+/*
 //TIMER 2 CN2 (PA1): CAPTURA DE SEÑAL (32 bits)
 void init_tim2 (void) {
 
@@ -370,8 +371,9 @@ void init_tim3 (void) {
 
     TIM3->CR1 |= TIM_CR1_CEN;
 }
- 
-void TIM1_TRG_COM_TIM11_IRQHandler(void) {
+*/
+
+void TIM1_TRG_COM_TIM11_IRQHandler(void) { //Blinky
 
     if(TIM11->SR & TIM_SR_UIF) {
         TIM11->SR &= ~TIM_SR_UIF; //Se baja la bandera
@@ -390,7 +392,7 @@ void init_EXTI2(void) {
     SYSCFG->EXTICR[0] &= ~SYSCFG_EXTICR1_EXTI2_Msk;
     SYSCFG->EXTICR[0] |= (0b0010 << SYSCFG_EXTICR1_EXTI2_Pos); //Habilitamos el puerto C del EXTI
     
-    EXTI->IMR &= ~EXTI_IMR_MR2_Msk; //Limipia el pin 2 del Interrupt Mask Register
+    EXTI->IMR &= ~EXTI_IMR_MR2_Msk; //Limpia el pin 2 del Interrupt Mask Register
     EXTI->IMR |= EXTI_IMR_MR2_Msk; //Se configura en modo no enmascarado para poder recibir la solicitud de interrupción y enviarla al NVIC
     EXTI->FTSR &= ~EXTI_FTSR_TR2_Msk; //Limpia el pin 2 del registro de selección del flanco descendente
     EXTI->RTSR |= EXTI_RTSR_TR2; //Se habilita el flanco de subida
@@ -404,7 +406,7 @@ void init_EXTI2(void) {
 void EXTI2_IRQHandler(void) {
     if(EXTI->PR & EXTI_PR_PR2) {
         //Se verifica que la interrupción fue generada en el EXTI2 (Fotointerruptor de incremento)
-        EXTI->PR |= EXTI_PR_PR2; //Se limipia el bit colocando un 1
+        EXTI->PR |= EXTI_PR_PR2; //Se limpia el bit colocando un 1
         if((ms - t_inc) >= antirrrebote_ms) { //pregunta si pasó suficiente tiempo entre flancos
             incremento = 1;
             t_inc = ms;
@@ -424,7 +426,7 @@ void timer_display(void) {
 
     TIM2->PSC = 16000 - 1; //Frecuencia de 1KHz, tiempo de 1 ms
     TIM2->ARR = 2 - 1; //Periodo de 2 ms para levantar la bandera y reiniciar el contador
-    TIM2->CR1 &= ~(0b11 << TIM_CR1_CKD_Pos);
+    TIM2->CR1 |= (0b00 << TIM_CR1_CKD_Pos); //Sin división de reloj, es decir, el tiempo de conteo es igual al tiempo del reloj
     TIM2->DIER |= TIM_DIER_UIE; //Se habilita la interrupción por desbordamiento
 
     TIM2->SR &= ~TIM_SR_UIF_Msk; //Limpia el registro
@@ -484,7 +486,7 @@ void init_EXTI0(void) {
 void EXTI0_IRQHandler(void) {
     if(EXTI->PR & EXTI_PR_PR0) {
         //Se verifica que la interrupción fue generada en el EXTI0 (Fotointerruptor de decremento)
-        EXTI->PR |= EXTI_PR_PR0; //Se limipia el bit colocando un 1
+        EXTI->PR |= EXTI_PR_PR0; //Se limpia el bit colocando un 1
         if((ms - t_dec) >= antirrrebote_ms) { //pregunta si pasó suficiente tiempo entre flancos
             decremento = 1;
             t_dec = ms;
