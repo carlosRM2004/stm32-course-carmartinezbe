@@ -3,31 +3,31 @@
 #include "heartbeat.h"
 #include "system.h"
 
-#define HB_TIM       TIM2
+#define HB_TIM       TIM10
 #define HB_TICK_HZ   10000U        /* counter runs at 10 kHz: 1 tick = 0.1 ms */
-#define HB_LED_PORT  GPIOA
-#define HB_LED_PIN   GPIO_PIN_5    /* LD2 */
+#define HB_LED_PORT  GPIOH
+#define HB_LED_PIN   GPIO_PIN_1    /* external LED used in the earlier workshops */
 
 static TIM_HandleTypeDef htim_hb;  /* static: only this file can touch it */
 static volatile uint32_t hb_period_ms;
 
-/* TIM2 sits on APB1: its clock is PCLK1, or 2 x PCLK1 when the APB1 prescaler is not 1 */
+/* TIM10 sits on APB2: its clock is PCLK2, or 2 x PCLK2 when APB2 is divided. */
 static uint32_t hb_timer_clock_hz(void)
 {
-    uint32_t pclk1 = HAL_RCC_GetPCLK1Freq();
-    if ((RCC->CFGR & RCC_CFGR_PPRE1) == RCC_CFGR_PPRE1_DIV1) {
-        return pclk1;
+    uint32_t pclk2 = HAL_RCC_GetPCLK2Freq();
+    if ((RCC->CFGR & RCC_CFGR_PPRE2) == RCC_CFGR_PPRE2_DIV1) {
+        return pclk2;
     }
-    return 2U * pclk1;
+    return 2U * pclk2;
 }
 
 void heartbeat_init(uint32_t toggle_ms)
 {
     GPIO_InitTypeDef gpio = {0};
 
-    /* 1. Clocks: GPIOA for the LED, TIM2 for the timer */
-    __HAL_RCC_GPIOA_CLK_ENABLE();
-    __HAL_RCC_TIM2_CLK_ENABLE();
+    /* 1. Clocks: GPIOH for the workshop LED, TIM10 for the heartbeat */
+    __HAL_RCC_GPIOH_CLK_ENABLE();
+    __HAL_RCC_TIM10_CLK_ENABLE();
 
     /* 2. LED pin */
     gpio.Pin   = HB_LED_PIN;
@@ -49,8 +49,8 @@ void heartbeat_init(uint32_t toggle_ms)
     }
 
     /* 4. Interrupt: NVIC first, then start the timer with its update interrupt */
-    HAL_NVIC_SetPriority(TIM2_IRQn, 3, 0);
-    HAL_NVIC_EnableIRQ(TIM2_IRQn);
+    HAL_NVIC_SetPriority(TIM1_UP_TIM10_IRQn, 3, 0);
+    HAL_NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);
     if (HAL_TIM_Base_Start_IT(&htim_hb) != HAL_OK) {
         Error_Handler();
     }
@@ -72,7 +72,7 @@ uint32_t heartbeat_get_period(void)
 }
 
 /* ---- Interrupt handler and HAL callback (weak functions overridden here) ---- */
-void TIM2_IRQHandler(void)
+void TIM1_UP_TIM10_IRQHandler(void)
 {
     HAL_TIM_IRQHandler(&htim_hb);
 }

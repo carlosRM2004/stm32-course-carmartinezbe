@@ -13,7 +13,23 @@ static const cmd_entry_t cmd_table[] = {
     {"info",  CMD_INFO},
     {"blink", CMD_BLINK},
     {"echo",  CMD_ECHO},
-    {"pwm",   CMD_PWM}
+    {"mco_source", CMD_MCO_SOURCE},
+    {"mco_prescaler", CMD_MCO_PRESCALER},
+    {"rtc_get", CMD_RTC_GET},
+    {"rtc_set", CMD_RTC_SET},
+    {"rtc_start", CMD_RTC_START},
+    {"rtc_status", CMD_RTC_STATUS},
+    {"adc_rate", CMD_ADC_RATE},
+    {"adc_mode", CMD_ADC_MODE},
+    {"adc_capture", CMD_ADC_CAPTURE},
+    {"adc_dump", CMD_ADC_DUMP},
+    {"rgb_set", CMD_RGB_SET},
+    {"rgb_fade", CMD_RGB_FADE},
+    {"rgb_period", CMD_RGB_PERIOD},
+    {"rgb_status", CMD_RGB_STATUS},
+    {"rgb_mode", CMD_RGB_MODE},
+    {"rgb_on", CMD_RGB_ON},
+    {"rgb_off", CMD_RGB_OFF}
 };
 
 static cmd_id_t cmd_id_from_name(const char *name)

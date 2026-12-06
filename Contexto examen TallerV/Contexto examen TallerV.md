@@ -15,12 +15,15 @@ Este documento reúne los requisitos del examen, las decisiones del proyecto, lo
 ## Equipo y periféricos previstos
 
 - Placa: NUCLEO-F411RE, MCU STM32F411RE.
-- Joystick analógico: VRx propuesto en PA4, VRy en PA1 y botón SW en PA0; alimentación a 3.3 V y GND común.
-- RTC: módulo marcado `RTC-I2C-TINY`; falta confirmar el circuito integrado exacto, su alimentación y si SDA/SCL tienen pull-ups a 5 V.
-- LCD: 2004A con interfaz I2C de cuatro pines; falta confirmar la dirección y el voltaje del adaptador I2C.
-- LED RGB: ánodo común; el común debe ir a 3.3 V y cada color requiere su propia resistencia limitadora. La salida será PWM y el nivel lógico activo queda invertido por el ánodo común.
+- Sensor asignado: ADC con joystick analógico. Se usarán VRx y VRy como los dos canales analógicos de adquisición requeridos.
+- Joystick: VRx en PA4 (ADC1_IN4), VRy en PA1 (ADC1_IN1) y botón SW en PA0 (entrada digital); alimentación a 3.3 V y GND común.
+- RTC: el módulo `RTC-I2C-TINY` usa el integrado DS1307. El DS1307 requiere VCC de 4.5–5.5 V y su SDA es open-drain, por lo que se debe verificar a qué tensión elevan SDA/SCL las resistencias pull-up del módulo antes de conectarlo a la NUCLEO. Si están elevadas a 5 V, usar un traductor bidireccional de nivel o una configuración documentada que mantenga las líneas a 3.3 V. Fuente: [datasheet DS1307 de Analog Devices](https://www.analog.com/media/en/technical-documentation/data-sheets/ds1307.pdf).
+- Display: OLED blanco de 1.3 pulgadas, resolución 128×64, controlador SH1106 e interfaz I2C de cuatro pines. La ficha del proveedor indica alimentación de 3.3–5 V; falta confirmar dirección I2C y que las pull-ups del módulo queden a un nivel seguro para el STM32. Fuente: [ficha OLED-1.3BL1106](https://www.didacticaselectronicas.com/shop/oled-1-3bl1106-display-oled-1-3-pulgadas-blanco-sh1106-24064).
+- LED RGB: cátodo común; el común debe ir a GND y cada color requiere su propia resistencia limitadora. La salida PWM es activa en nivel alto.
 - Pin MCO1: PA8. La rúbrica exige mantener activa esta salida; por eso PA8 no debe asignarse también a un canal PWM mientras MCO1 esté en uso.
-- El mapa final de pines todavía no está cerrado. PA6/PA7 se propusieron antes para SDA/SCL, pero hay que verificar las funciones alternativas del STM32F411 antes de cablear. Para I2C1, PB8/PB9 o PB6/PB7 son candidatos habituales. También hay que elegir pines PWM compatibles con temporizadores y DMA.
+- Pines elegidos por el estudiante: joystick VRx=PA4, VRy=PA1, SW=PA0; bus I2C compartido por RTC y OLED con SDA=PB9 y SCL=PB8; LED RGB de cátodo común con rojo=PA6, verde=PA7 y azul=PB0.
+- El mapa I2C coincide con I2C1 del STM32F411: PB8=SCL y PB9=SDA ([datasheet STM32F411, tabla de pines](https://www.st.com/resource/en/datasheet/stm32f411vc.pdf#page=47); [manual de NUCLEO-64](https://www.st.com/resource/en/user_manual/dm00105823-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf)). RTC y OLED comparten las dos líneas y cada dispositivo se selecciona por su dirección I2C.
+- Los pines RGB PA6, PA7 y PB0 ofrecen TIM3_CH1, TIM3_CH2 y TIM3_CH3, respectivamente; son una asignación coherente para generar los tres PWM desde TIM3. Confirmar la configuración de canales y las solicitudes/streams DMA al implementar. PA8 queda reservado para MCO1.
 - No conectar al STM32 señales I2C elevadas a 5 V. Medir SDA/SCL respecto de GND o verificar el esquema del módulo; usar conversión bidireccional de nivel si los pull-ups son a 5 V.
 
 ## Requisitos de la rúbrica
@@ -39,7 +42,7 @@ Fuente: [Examen_TallerV_2026-S2.pdf](../Artifacts/Examen_TallerV_2026-S2.pdf).
 8. Display LCD u OLED que muestre información del RTC, sensor y elemento de salida, en pantallas/modos distintos si se desea.
 9. Sustentación oral.
 
-La elección del sensor asignado aún debe confirmarse con el profesor. El joystick puede aportar dos entradas analógicas para ADC, pero no asumir que eso sustituye el sensor asignado sin verificarlo.
+El estudiante confirmó que le corresponde ADC y que usará los dos ejes del joystick como entradas analógicas.
 
 La rúbrica contiene una discrepancia: en la descripción dice que la sustentación vale 50 puntos, mientras que el ítem 9 indica 40. Preguntar al profesor cuál valor aplica. La fecha de entrega indicada es lunes 7 de diciembre de 2026 antes del mediodía.
 
@@ -51,7 +54,8 @@ Todos están en `Artifacts/` y no se duplicaron en el directorio del examen.
 - [ADC on the NUCLEO-F411RE — Polling, Interrupts and DMA, Step by Step (Copy).pdf](../Artifacts/ADC%20on%20the%20NUCLEO-F411RE%20%E2%80%94%20Polling%2C%20Interrupts%20and%20DMA%2C%20Step%20by%20Step%20(Copy).pdf): fundamentos y ejemplos ADC, interrupción y DMA; adaptar canales, frecuencia y buffers a la rúbrica.
 - [STM32F4 DMA Reference (Copy).pdf](../Artifacts/STM32F4%20DMA%20Reference%20(Copy).pdf): modelo conceptual de DMA, streams, canales y transferencias.
 - [DMA Breathing LED (Copy).pdf](../Artifacts/DMA%20Breathing%20LED%20(Copy).pdf): ejemplo de PWM y DMA para un canal; la salida RGB de tres canales requiere adaptar el ejemplo.
-- [I2C on the NUCLEO-F411RE — Reading the MPU-6050 Accelerometer, Step by Step (Copy).pdf](../Artifacts/I2C%20on%20the%20NUCLEO-F411RE%20%E2%80%94%20Reading%20the%20MPU-6050%20Accelerometer%2C%20Step%20by%20Step%20(Copy).pdf): ejemplo de I2C con MPU-6050, no es una guía directa del RTC ni del LCD.
+- [I2C on the NUCLEO-F411RE — Reading the MPU-6050 Accelerometer, Step by Step (Copy).pdf](../Artifacts/I2C%20on%20the%20NUCLEO-F411RE%20%E2%80%94%20Reading%20the%20MPU-6050%20Accelerometer%2C%20Step%20by%20Step%20(Copy).pdf): ejemplo de I2C con MPU-6050, no es una guía directa del RTC ni del OLED.
+- [Ficha OLED-1.3BL1106](https://www.didacticaselectronicas.com/shop/oled-1-3bl1106-display-oled-1-3-pulgadas-blanco-sh1106-24064): datos del OLED SH1106 elegido.
 
 ## Conceptos ya trabajados
 
@@ -64,7 +68,7 @@ Todos están en `Artifacts/` y no se duplicaron en el directorio del examen.
 
 ### Interrupción y callback
 
-El temporizador genera el evento; NVIC conduce a `TIM2_IRQHandler()`, que llama a `HAL_TIM_IRQHandler()`. HAL procesa el evento y llama a `HAL_TIM_PeriodElapsedCallback()`. La callback del proyecto comprueba que el evento sea de TIM2 y conmuta el LED. La callback no genera la interrupción.
+El heartbeat de 250 ms corre en TIM10. NVIC conduce a `TIM1_UP_TIM10_IRQHandler()`, que llama a `HAL_TIM_IRQHandler()`; HAL procesa el evento y llama a `HAL_TIM_PeriodElapsedCallback()`. El callback conmuta el LED externo PH1, como en los talleres previos. TIM2 queda reservado para generar el TRGO que dispara la adquisición ADC sin interrupción del temporizador.
 
 ### UART, DMA y comandos
 
@@ -87,35 +91,29 @@ El temporizador genera el evento; NVIC conduce a `TIM2_IRQHandler()`, que llama 
 
 ## Estado del proyecto en el repositorio
 
-Proyecto de trabajo: `Talleres/Examen_TallerV/`. Es una copia de `Talleres/Tarea_3/Tarea_3/`; se excluyó `build/` para evitar reutilizar archivos generados. Los PDFs permanecen en `Artifacts/`.
+Proyecto de trabajo: `Talleres/Examen_TallerV/`. Es una copia de `Talleres/Tarea_3/Tarea_3/`; se excluyó `build/` inicialmente para evitar reutilizar archivos generados. Los PDFs permanecen en `Artifacts/`.
 
-Hecho:
+Implementado en la rama local `prueba-examen-taller-v`:
 
-- Se cambió `project(Tarea_3)` y `set(PROJECT_NAME Tarea_3)` a `Examen_TallerV` en CMake.
-- Se creó `Core/app_examen/app.c` con `#include "app.h"` y funciones vacías `app_init()`/`app_loop()`.
-- Se configuró `APP` con valor `examen` y se agregó `APP_DIR_examen`.
-- En `Core/common/system.c` se agregó `stm32f4xx_hal_pwr_ex.h`, habilitación de reloj PWR, selección `PWR_REGULATOR_VOLTAGE_SCALE1` y parámetros PLL: HSI, M=8, N=200, P=4 y Q=4. Se corrigió el nombre de la macro de escala de voltaje.
+- CMake selecciona `APP=examen` por defecto, mantiene los stages de referencia, elimina la propiedad duplicada, usa `CUBE_F4_ROOT` configurable y agrega los drivers HAL de ADC e I2C.
+- El reloj del STM32F411 queda configurado a 100 MHz desde HSI por PLL (M=8, N=200, P=4), con APB1 a 50 MHz, APB2 a 100 MHz, escala 1 y latencia Flash 3; se comprueban los retornos HAL.
+- El preset CMake y la configuración de VS Code seleccionan `APP=examen`; se eliminó un argumento local de VS Code que seleccionaba `APP=pingpong` y hacía ejecutar la app docente en vez del examen.
+- MCO1 queda activo en PA8 y permite seleccionar HSI/LSE/PLL y divisores /1 a /5 por UART.
+- El heartbeat de 250 ms usa TIM10 sobre PH1, independiente de TIM2 y TIM3. La secuencia RGB DMA empieza al iniciar la aplicación; el LED es de cátodo común y usa PA6/PA7/PB0.
+- USART2 recibe por DMA con recepción hasta IDLE, parser y transmisión DMA. Se implementaron `help`, información/heartbeat, dos comandos MCO, cuatro comandos DS1307, tres comandos ADC y tres comandos RGB.
+- ADC1 escanea PA4/PA1 a 12 bits. El modo joystick usa TIM2 TRGO a 100 Hz con DMA circular; el modo de captura usa la frecuencia configurable de 7–20 kHz, 512 muestras por canal y DMA normal. Las capturas se separan en dos arreglos `uint16_t[512]` y se envían como CSV mediante `adc_dump`.
+- El DS1307 opera por I2C1; el OLED SH1106 se detecta en 0x3C/0x3D y presenta cinco vistas (JOYSTICK, DATE, CAPTURE, RGB informativa y COLOR WHEEL de control). Ambos comparten PB8/PB9. PA0 navega las vistas mediante EXTI0 y validación de debounce no bloqueante. Si el OLED no se detecta o falla una actualización, el bucle reintenta la inicialización; el arranque informa estados por UART.
+- TIM3 genera RGB PWM activo alto para el LED de cátodo común en PA6/PA7/PB0, con control de intensidad y periodo de respiración, patrón sincronizado por DMA1 Stream 2.
+- Los comandos RGB incluyen `rgb_set`, `rgb_period`, `rgb_status`, `rgb_mode <breath|static>`, `rgb_on` y `rgb_off`; `rgb_fade` queda como alias de `rgb_mode breath`.
+- `README.md` documenta mapa de pines, comandos, compilación y precauciones eléctricas.
 
-Pendiente / revisar antes de compilar:
+Verificación local: `cmake --preset Debug -DAPP=examen` y `cmake --build --preset Debug -j4` completaron correctamente sin warnings; se comprobó que el ELF contiene el banner de `app_examen` y no el de `pingpong`. El ELF usa aproximadamente 72.3 KB de RAM y 78.7 KB de Flash. No se ha probado en la placa ni con los módulos físicos.
 
-- En `CMakeLists.txt` quedaron dos llamadas `set_property(CACHE APP PROPERTY STRINGS ...)`; la segunda conserva la lista antigua sin `examen` y puede ocultar la opción en el selector del IDE. Consolidarlas en una sola lista que incluya `examen`.
-- En `system.c`, `SYSCLKSource` todavía selecciona HSI; AHB/APB1/APB2 todavía están en `/1`; la latencia sigue en `FLASH_LATENCY_0`. Falta cambiar a PLL, AHB `/1`, APB1 `/2`, APB2 `/1` y `FLASH_LATENCY_3`.
-- Actualizar comentarios que todavía describen 16 MHz/HSI.
-- Comprobar retornos de `HAL_RCC_OscConfig()` y `HAL_RCC_ClockConfig()` y manejar errores.
-- `PLLQ=4` no configura la frecuencia del procesador; es otra salida del PLL y no se usa actualmente. No asumir que produce un reloj válido de 48 MHz para USB.
-- Aún no se ha confirmado compilación/carga en placa después de estos cambios.
-- La copia conserva varios archivos y apps de Tarea 3; todavía no se han eliminado, para poder estudiarlos antes de decidir qué reutilizar.
+Pendiente en hardware:
 
-El árbol de trabajo del repositorio ya tenía otros cambios y archivos ajenos a esta carpeta antes de continuar. No revertirlos ni modificarlos al trabajar en el examen.
+- Verificar pull-ups del DS1307 y OLED antes de conectarlos al STM32. El DS1307 requiere 4.5–5.5 V; si SDA/SCL del módulo suben a 5 V, instalar un traductor de nivel bidireccional o una configuración 3.3 V documentada.
+- Confirmar dirección OLED y probar el framebuffer/contraste en la pantalla concreta; el firmware busca 0x3C y 0x3D.
+- Verificar MCO1 con analizador/oscopio, heartbeat, frecuencia ADC y transferencia DMA con el generador de señales en 800–3000 Hz, y PWM/RGB con resistencias limitadoras.
+- Preparar sustentación oral y confirmar la discrepancia de puntaje (50 frente a 40) con el profesor.
 
-## Próximos pasos sugeridos
-
-1. Corregir la propiedad duplicada de `APP` en CMake.
-2. Completar el reloj a 100 MHz y entender cada campo antes de compilar/cargar.
-3. Verificar heartbeat independiente de 250 ms y después preparar MCO1 en PA8.
-4. Diseñar y aprender UART/DMA/parser con comandos pequeños antes de agregar los diez o más comandos requeridos.
-5. Confirmar con el profesor si corresponde ADC o acelerómetro.
-6. Cerrar mapa de pines y voltajes de RTC/LCD antes de cablear; implementar I2C y validar cada módulo por separado.
-7. Implementar ADC/DMA o acelerómetro según asignación; buffers de 512 muestras.
-8. Implementar PWM/DMA para RGB común ánodo con comandos de colores, secuencia y velocidad.
-9. Integrar pantallas del LCD para RTC, sensor y salida; preparar pruebas y sustentación explicando cada cable y cada sentencia.
+La rama de partida `week-06` no recibió commits ni push; los cambios de implementación permanecen sin publicar en `prueba-examen-taller-v`.

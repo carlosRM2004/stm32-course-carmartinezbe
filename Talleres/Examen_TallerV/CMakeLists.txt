@@ -15,8 +15,13 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/gcc-arm-none-eabi.cmake)
 # Project definition
 project(Examen_TallerV)
 
-# Path to the STM32Cube firmware package (adjust the version if it changes)
-set(CMSIS_ROOT "$ENV{HOME}/STM32Cube/Repository/STM32Cube_FW_F4_V1.28.0")
+# Path to the STM32Cube firmware package (override CUBE_F4_ROOT if needed).
+set(CUBE_F4_ROOT "$ENV{HOME}/STM32Cube/Repository/STM32Cube_FW_F4_V1.28.0"
+    CACHE PATH "STM32CubeF4 firmware package root")
+if(NOT EXISTS "${CUBE_F4_ROOT}/Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h")
+    message(FATAL_ERROR "STM32CubeF4 not found under CUBE_F4_ROOT='${CUBE_F4_ROOT}'")
+endif()
+set(CMSIS_ROOT "${CUBE_F4_ROOT}")
 
 # Enable CMake support for ASM and C/CPP languages
 enable_language(C ASM)
@@ -38,7 +43,6 @@ set(APP_DIR_interrupt ${CMAKE_SOURCE_DIR}/Core/app_2_interrupt)
 set(APP_DIR_dma_idle ${CMAKE_SOURCE_DIR}/Core/app_3_dma_idle)
 set(APP_DIR_pingpong ${CMAKE_SOURCE_DIR}/Core/app_4_pingpong)
 set_property(CACHE APP PROPERTY STRINGS blinky polling interrupt dma_idle pingpong examen)
-set_property(CACHE APP PROPERTY STRINGS blinky polling interrupt dma_idle pingpong)
 
 if(NOT DEFINED APP_DIR_${APP})
     message(FATAL_ERROR "Unknown APP='${APP}': there is no APP_DIR_${APP} line in CMakeLists.txt")
@@ -51,6 +55,11 @@ message(STATUS ">>> Building APP = ${APP}")
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/Core/common/system.c
     ${CMAKE_SOURCE_DIR}/Core/common/heartbeat.c
+    ${CMAKE_SOURCE_DIR}/Core/common/mco.c
+    ${CMAKE_SOURCE_DIR}/Core/common/i2c_bus.c
+    ${CMAKE_SOURCE_DIR}/Core/common/rtc_ds1307.c
+    ${CMAKE_SOURCE_DIR}/Core/common/oled_sh1106.c
+    ${CMAKE_SOURCE_DIR}/Core/common/adc_capture.c
     ${CMAKE_SOURCE_DIR}/Core/common/cmd_parser.c
     ${CMAKE_SOURCE_DIR}/Core/common/commands.c
     ${CMAKE_SOURCE_DIR}/Core/common/pwm.c
@@ -70,6 +79,9 @@ target_sources(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.c
     ${CMAKE_SOURCE_DIR}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.c
     ${CMAKE_SOURCE_DIR}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c
+    ${CMSIS_ROOT}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.c
+    ${CMSIS_ROOT}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
+    ${CUBE_F4_ROOT}/Utilities/Fonts/font12.c
     ${CMAKE_SOURCE_DIR}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.c
     ${CMAKE_SOURCE_DIR}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_flash.c
     ${CMAKE_SOURCE_DIR}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pwr.c
@@ -90,8 +102,9 @@ target_sources(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} PRIVATE
   ${CMAKE_SOURCE_DIR}/Core/Inc                             # stm32f4xx_hal_conf.h
   ${CMSIS_ROOT}/Drivers/STM32F4xx_HAL_Driver/Inc           # HAL headers   ← new
-  "/home/carlos-mart-nez/STM32Cube/Repository/STM32Cube_FW_F4_V1.28.0/Drivers/CMSIS/Core/Include"
-  "/home/carlos-mart-nez/STM32Cube/Repository/STM32Cube_FW_F4_V1.28.0/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+  ${CUBE_F4_ROOT}/Utilities/Fonts
+  "${CMSIS_ROOT}/Drivers/CMSIS/Core/Include"
+  "${CMSIS_ROOT}/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
   # User defined include directories
 )
 

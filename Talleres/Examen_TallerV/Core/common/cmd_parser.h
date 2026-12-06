@@ -5,14 +5,30 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define CMD_MAX_ARGS 4U
+#define CMD_MAX_ARGS 6U
 
 typedef enum {
     CMD_HELP,
     CMD_INFO,
     CMD_BLINK,
     CMD_ECHO,
-    CMD_PWM,
+    CMD_MCO_SOURCE,
+    CMD_MCO_PRESCALER,
+    CMD_RTC_GET,
+    CMD_RTC_SET,
+    CMD_RTC_START,
+    CMD_RTC_STATUS,
+    CMD_ADC_RATE,
+    CMD_ADC_MODE,
+    CMD_ADC_CAPTURE,
+    CMD_ADC_DUMP,
+    CMD_RGB_SET,
+    CMD_RGB_FADE,
+    CMD_RGB_PERIOD,
+    CMD_RGB_STATUS,
+    CMD_RGB_MODE,
+    CMD_RGB_ON,
+    CMD_RGB_OFF,
     CMD_UNKNOWN
 } cmd_id_t;
 

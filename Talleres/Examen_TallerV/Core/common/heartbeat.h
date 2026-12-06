@@ -1,4 +1,4 @@
-/* Core/common/heartbeat.h */
+/* Core/common/heartbeat.h — independent TIM10 status LED heartbeat */
 #ifndef HEARTBEAT_H
 #define HEARTBEAT_H
 
