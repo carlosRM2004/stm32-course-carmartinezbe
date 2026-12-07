@@ -1,4 +1,4 @@
-/* Core/common/adc_capture.h — timer-triggered two-channel ADC capture */
+// Interfaz pública para configurar y consultar la captura ADC de dos canales.
 #ifndef ADC_CAPTURE_H
 #define ADC_CAPTURE_H
 

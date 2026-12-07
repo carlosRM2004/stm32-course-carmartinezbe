@@ -1,4 +1,4 @@
-/* Core/common/pwm.h — TIM3 PWM outputs for the common-cathode RGB LED */
+// Interfaz de las salidas PWM de TIM3 para el LED RGB de cátodo común.
 #ifndef PWM_H
 #define PWM_H
 

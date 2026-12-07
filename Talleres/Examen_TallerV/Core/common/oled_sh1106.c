@@ -1,4 +1,4 @@
-/* Core/common/oled_sh1106.c — framebuffer text output for the SH1106 OLED */
+// Dibuja texto y gráficos en el framebuffer del OLED SH1106.
 #include <stddef.h>
 #include <stdint.h>
 #include "stm32f4xx_hal.h"
@@ -161,9 +161,9 @@ bool oled_sh1106_init(void)
         oled_ready = false;
         return false;
     }
-    HAL_Delay(100U);
-    /* Send commands and their parameters as one stream. A fresh 0x00 control
-       byte between a command and its parameter would be consumed as data. */
+    HAL_Delay(100U); // Solicita a HAL la operación indicada para el periférico.
+    // Envía el comando y sus parámetros en un solo flujo; insertar otro byte 0x00
+// haría que el controlador interpretara el parámetro como datos.
     command_packet[0] = 0x00U;
     for (index = 0U; index < sizeof init_sequence; index++) {
         command_packet[index + 1U] = init_sequence[index];
@@ -179,12 +179,12 @@ bool oled_sh1106_init(void)
         oled_ready = false;
         return false;
     }
-    HAL_Delay(100U);
+    HAL_Delay(100U); // Solicita a HAL la operación indicada para el periférico.
     if (!send_command(0xAFU)) {
         oled_ready = false;
         return false;
     }
-    HAL_Delay(100U);
+    HAL_Delay(100U); // Solicita a HAL la operación indicada para el periférico.
     return true;
 }
 

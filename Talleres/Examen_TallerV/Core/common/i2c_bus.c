@@ -1,4 +1,4 @@
-/* Core/common/i2c_bus.c — configure I2C1 on PB8/PB9 and provide safe wrappers */
+// Configura I2C1 en PB8/PB9 y ofrece operaciones comunes del bus.
 #include "stm32f4xx_hal.h"
 #include "i2c_bus.h"
 #include "system.h"
@@ -22,7 +22,7 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef *hi2c)
     gpio.Pull = GPIO_PULLUP;
     gpio.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     gpio.Alternate = GPIO_AF4_I2C1;
-    HAL_GPIO_Init(GPIOB, &gpio);
+    HAL_GPIO_Init(GPIOB, &gpio); // Configura o consulta el periférico GPIO mediante HAL.
 }
 
 bool i2c_bus_init(void)
@@ -50,7 +50,7 @@ bool i2c_bus_recover(void)
     uint8_t pulse;
 
     if (initialized) {
-        (void)HAL_I2C_DeInit(&hi2c1);
+        (void)HAL_I2C_DeInit(&hi2c1); // Solicita a HAL la operación indicada para el periférico.
     }
     initialized = false;
     __HAL_RCC_GPIOB_CLK_ENABLE();
@@ -58,25 +58,25 @@ bool i2c_bus_recover(void)
     gpio.Mode = GPIO_MODE_OUTPUT_OD;
     gpio.Pull = GPIO_PULLUP;
     gpio.Speed = GPIO_SPEED_FREQ_LOW;
-    HAL_GPIO_Init(GPIOB, &gpio);
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET);
-    HAL_Delay(1U);
+    HAL_GPIO_Init(GPIOB, &gpio); // Configura o consulta el periférico GPIO mediante HAL.
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET); // Configura o consulta el periférico GPIO mediante HAL.
+    HAL_Delay(1U); // Solicita a HAL la operación indicada para el periférico.
 
-    /* Release a slave left mid-byte by clocking up to nine SCL pulses. */
+    // Libera un dispositivo detenido a mitad de byte aplicando hasta nueve pulsos SCL.
     for (pulse = 0U; (pulse < 9U) &&
          (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9) == GPIO_PIN_RESET); pulse++) {
-        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_RESET);
-        HAL_Delay(1U);
-        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET);
-        HAL_Delay(1U);
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_RESET); // Configura o consulta el periférico GPIO mediante HAL.
+        HAL_Delay(1U); // Solicita a HAL la operación indicada para el periférico.
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET); // Configura o consulta el periférico GPIO mediante HAL.
+        HAL_Delay(1U); // Solicita a HAL la operación indicada para el periférico.
     }
-    /* Generate STOP: SDA low-to-high while SCL is released high. */
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_RESET);
-    HAL_Delay(1U);
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET);
-    HAL_Delay(1U);
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_SET);
-    HAL_Delay(1U);
+    // Genera STOP al liberar SDA mientras SCL está en nivel alto.
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_RESET); // Configura o consulta el periférico GPIO mediante HAL.
+    HAL_Delay(1U); // Solicita a HAL la operación indicada para el periférico.
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET); // Configura o consulta el periférico GPIO mediante HAL.
+    HAL_Delay(1U); // Solicita a HAL la operación indicada para el periférico.
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_SET); // Configura o consulta el periférico GPIO mediante HAL.
+    HAL_Delay(1U); // Solicita a HAL la operación indicada para el periférico.
     return i2c_bus_init();
 }
 

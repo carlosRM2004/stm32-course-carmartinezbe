@@ -1,4 +1,4 @@
-/* Core/common/cmd_parser.c — tokenize a command line without hardware access */
+// Separa una línea serial en el nombre del comando y sus argumentos.
 #include <stddef.h>
 #include <string.h>
 #include "cmd_parser.h"

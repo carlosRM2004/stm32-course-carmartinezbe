@@ -1,4 +1,4 @@
-/* Core/common/mco.c — select HSI, LSE, or PLL on MCO1 */
+// Selecciona la fuente de reloj que se presenta en MCO1.
 #include "stm32f4xx_hal.h"
 #include "mco.h"
 #include "system.h"
@@ -8,7 +8,7 @@ static uint32_t active_prescaler = 1U;
 
 static uint32_t source_to_hal(mco_source_t source)
 {
-    switch (source) {
+    switch (source) { // Selecciona la rama que corresponda al valor indicado.
     case MCO_SOURCE_HSI:
         return RCC_MCO1SOURCE_HSI;
     case MCO_SOURCE_LSE:
@@ -22,7 +22,7 @@ static uint32_t source_to_hal(mco_source_t source)
 
 static uint32_t prescaler_to_hal(uint32_t divisor)
 {
-    switch (divisor) {
+    switch (divisor) { // Selecciona la rama que corresponda al valor indicado.
     case 1U:
         return RCC_MCODIV_1;
     case 2U:
@@ -40,7 +40,7 @@ static uint32_t prescaler_to_hal(uint32_t divisor)
 
 void mco_init(void)
 {
-    HAL_RCC_MCOConfig(RCC_MCO1, RCC_MCO1SOURCE_HSI, RCC_MCODIV_1);
+    HAL_RCC_MCOConfig(RCC_MCO1, RCC_MCO1SOURCE_HSI, RCC_MCODIV_1); // Solicita a HAL la operación indicada para el periférico.
 }
 
 bool mco_set_source(mco_source_t source)
@@ -61,7 +61,7 @@ bool mco_set_source(mco_source_t source)
         }
     }
 
-    HAL_RCC_MCOConfig(RCC_MCO1, hal_source, hal_prescaler);
+    HAL_RCC_MCOConfig(RCC_MCO1, hal_source, hal_prescaler); // Solicita a HAL la operación indicada para el periférico.
     active_source = source;
     return true;
 }
@@ -74,7 +74,7 @@ bool mco_set_prescaler(uint32_t divisor)
     if ((hal_source == 0xFFFFFFFFU) || (hal_prescaler == 0xFFFFFFFFU)) {
         return false;
     }
-    HAL_RCC_MCOConfig(RCC_MCO1, hal_source, hal_prescaler);
+    HAL_RCC_MCOConfig(RCC_MCO1, hal_source, hal_prescaler); // Solicita a HAL la operación indicada para el periférico.
     active_prescaler = divisor;
     return true;
 }

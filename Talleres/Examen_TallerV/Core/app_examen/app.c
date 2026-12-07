@@ -1,4 +1,4 @@
-/* Core/app_examen/app.c — Taller V application and DMA UART command console */
+// Integra los módulos del Examen Taller V y la consola UART con DMA.
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -22,11 +22,11 @@
 
 typedef enum {
     PAGE_JOYSTICK = 0U,
-    PAGE_DATE,
-    PAGE_CAPTURE,
-    PAGE_RGB,
-    PAGE_COLOR_WHEEL,
-    PAGE_COUNT
+    PAGE_DATE, // Nombra una opción de este enum.
+    PAGE_CAPTURE, // Nombra una opción de este enum.
+    PAGE_RGB, // Nombra una opción de este enum.
+    PAGE_COLOR_WHEEL, // Nombra una opción de este enum.
+    PAGE_COUNT // Nombra una opción de este enum.
 } display_page_t;
 
 typedef struct {
@@ -100,18 +100,18 @@ void app_init(void)
     pwm_ready = pwm_init();
     fade_ready = pwm_ready && pwm_start_fade();
 
-    __HAL_RCC_GPIOA_CLK_ENABLE();
-    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE(); //Habilita el reloj de GPIOA para configurar PA0, conectado al botón del joystick.
+    __HAL_RCC_SYSCFG_CLK_ENABLE(); //Habilita SYSCFG, que selecciona y enruta el pin GPIO hacia la línea EXTI.
     {
-        GPIO_InitTypeDef button = {0};
-        button.Pin = GPIO_PIN_0;
-        button.Mode = GPIO_MODE_IT_FALLING;
-        button.Pull = GPIO_PULLUP;
-        button.Speed = GPIO_SPEED_FREQ_LOW;
-        HAL_GPIO_Init(GPIOA, &button);
+        GPIO_InitTypeDef button = {0}; //Crea en cero la estructura con los parámetros de configuración del botón.
+        button.Pin = GPIO_PIN_0; //Selecciona PA0, conectado al pulsador del joystick.
+        button.Mode = GPIO_MODE_IT_FALLING; //Genera EXTI en el flanco descendente cuando al presionar el botón la señal pasa de alto a bajo.
+        button.Pull = GPIO_PULLUP; //Mantiene PA0 en alto cuando el pulsador está suelto.
+        button.Speed = GPIO_SPEED_FREQ_LOW; //Deja la velocidad de salida en baja; no cambia la detección de esta entrada.
+        HAL_GPIO_Init(GPIOA, &button); //Aplica en GPIOA la configuración descrita por la estructura button.
     }
-    HAL_NVIC_SetPriority(EXTI0_IRQn, 4U, 0U);
-    HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+    HAL_NVIC_SetPriority(EXTI0_IRQn, 4U, 0U); //Asigna a EXTI0 prioridad 4, de menor urgencia que las interrupciones configuradas con prioridad 2.
+    HAL_NVIC_EnableIRQ(EXTI0_IRQn); //Habilita en el NVIC la interrupción externa EXTI0.
 
     if (uart_ready) {
         char startup_status[128];
@@ -194,12 +194,12 @@ void app_loop(void)
 
 void USART2_IRQHandler(void)
 {
-    HAL_UART_IRQHandler(&huart2);
+    HAL_UART_IRQHandler(&huart2); // Solicita a HAL la operación indicada para el periférico.
 }
 
 void EXTI0_IRQHandler(void)
 {
-    HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);
+    HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0); // Configura o consulta el periférico GPIO mediante HAL.
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
@@ -212,12 +212,12 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 
 void DMA1_Stream5_IRQHandler(void)
 {
-    HAL_DMA_IRQHandler(&hdma_usart2_rx);
+    HAL_DMA_IRQHandler(&hdma_usart2_rx); // Solicita a HAL la operación indicada para el periférico.
 }
 
 void DMA1_Stream6_IRQHandler(void)
 {
-    HAL_DMA_IRQHandler(&hdma_usart2_tx);
+    HAL_DMA_IRQHandler(&hdma_usart2_tx); // Solicita a HAL la operación indicada para el periférico.
 }
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
@@ -279,7 +279,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
     gpio.Pull = GPIO_PULLUP;
     gpio.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     gpio.Alternate = GPIO_AF7_USART2;
-    HAL_GPIO_Init(GPIOA, &gpio);
+    HAL_GPIO_Init(GPIOA, &gpio); // Configura o consulta el periférico GPIO mediante HAL.
 
     hdma_usart2_rx.Instance = DMA1_Stream5;
     hdma_usart2_rx.Init.Channel = DMA_CHANNEL_4;
@@ -312,12 +312,12 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
     __HAL_LINKDMA(huart, hdmatx, hdma_usart2_tx);
     uart_dma_ready = true;
 
-    HAL_NVIC_SetPriority(USART2_IRQn, 2U, 0U);
-    HAL_NVIC_EnableIRQ(USART2_IRQn);
-    HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 2U, 0U);
-    HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
-    HAL_NVIC_SetPriority(DMA1_Stream6_IRQn, 2U, 0U);
-    HAL_NVIC_EnableIRQ(DMA1_Stream6_IRQn);
+    HAL_NVIC_SetPriority(USART2_IRQn, 2U, 0U); // Configura o habilita una interrupción mediante HAL y NVIC.
+    HAL_NVIC_EnableIRQ(USART2_IRQn); // Configura o habilita una interrupción mediante HAL y NVIC.
+    HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 2U, 0U); // Configura o habilita una interrupción mediante HAL y NVIC.
+    HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn); // Configura o habilita una interrupción mediante HAL y NVIC.
+    HAL_NVIC_SetPriority(DMA1_Stream6_IRQn, 2U, 0U); // Configura o habilita una interrupción mediante HAL y NVIC.
+    HAL_NVIC_EnableIRQ(DMA1_Stream6_IRQn); // Configura o habilita una interrupción mediante HAL y NVIC.
 }
 
 static bool uart2_init(void)
@@ -360,7 +360,7 @@ static bool uart2_send_bytes(const uint8_t *data, uint16_t length)
     if (length > uart2_tx_free()) {
         return false;
     }
-    memcpy(&tx_fill[tx_fill_length], data, length);
+    memcpy(&tx_fill[tx_fill_length], data, length); // Copia la cantidad de bytes indicada entre buffers.
     tx_fill_length = (uint16_t)(tx_fill_length + length);
     return true;
 }
@@ -390,12 +390,12 @@ static void uart2_flush(void)
     }
     tx_busy = true;
     dma_length = tx_fill_length;
-    memcpy(tx_dma_buffer, tx_fill, dma_length);
+    memcpy(tx_dma_buffer, tx_fill, dma_length); // Copia la cantidad de bytes indicada entre buffers.
     tx_fill_length = 0U;
     status = HAL_UART_Transmit_DMA(&huart2, tx_dma_buffer, dma_length);
     if (status != HAL_OK) {
         tx_busy = false;
-        memcpy(tx_fill, tx_dma_buffer, dma_length);
+        memcpy(tx_fill, tx_dma_buffer, dma_length); // Copia la cantidad de bytes indicada entre buffers.
         tx_fill_length = dma_length;
     }
     __enable_irq();
@@ -437,7 +437,7 @@ static void line_execute(void)
     } else if (command_length > 0U) {
         command_line[command_length] = '\0';
         if (cmd_parse(command_line, &command)) {
-            commands_execute(&command, reply, sizeof reply);
+            commands_execute(&command, reply, sizeof reply); // Valida y ejecuta el comando ya interpretado.
             (void)uart2_send_text(reply);
             (void)uart2_send_text("\r\n");
         }
@@ -503,7 +503,7 @@ static bool joystick_to_rgb(uint16_t vrx, uint16_t vry, uint16_t *hue_out,
     fraction = ((hue % 60U) * 100U) / 60U;
     q = (value * (100U - fraction)) / 100U;
     t = (value * fraction) / 100U;
-    switch (hue / 60U) {
+    switch (hue / 60U) { // Selecciona la rama que corresponda al valor indicado.
     case 0U: *red = value; *green = t; *blue = 0U; break;
     case 1U: *red = q; *green = value; *blue = 0U; break;
     case 2U: *red = 0U; *green = value; *blue = t; break;
@@ -531,6 +531,8 @@ static void dashboard_service(void)
     uint32_t y_delta = 0U;
     uint32_t rgb_value = 0U;
     uint16_t rgb_hue = 0U;
+    uint8_t display_hour;
+    const char *meridiem;
     bool joystick_sample_ready = false;
     char line[5][17];
     uint32_t now = HAL_GetTick();
@@ -575,12 +577,18 @@ static void dashboard_service(void)
     }
 
     if (rtc_ready && rtc_ds1307_read(&datetime)) {
+        //La OLED presenta la hora en formato de 12 horas; el RTC y la UART conservan el formato de 24 horas.
+        display_hour = (uint8_t)(datetime.hour % 12U); //Convierte 0–23 al rango de 0–11.
+        if (display_hour == 0U) { //En un reloj de 12 horas, la medianoche y el mediodía se muestran como 12.
+            display_hour = 12U; //Reemplaza la hora cero por 12 para mostrar 12 AM o 12 PM.
+        }
+        meridiem = (datetime.hour >= 12U) ? "PM" : "AM"; //Identifica si la hora corresponde a la mañana o a la tarde/noche.
         (void)snprintf(line[1], sizeof line[1], "%02u/%02u/%02u",
                        (unsigned int)(datetime.year % 100U),
                        (unsigned int)datetime.month, (unsigned int)datetime.day);
-        (void)snprintf(line[0], sizeof line[0], "%02u:%02u:%02u",
-                       (unsigned int)datetime.hour, (unsigned int)datetime.minute,
-                       (unsigned int)datetime.second);
+        (void)snprintf(line[0], sizeof line[0], "%02u:%02u:%02u %s",
+                       (unsigned int)display_hour, (unsigned int)datetime.minute,
+                       (unsigned int)datetime.second, meridiem);
     } else {
         if (rtc_ready && !rtc_ds1307_init()) {
             rtc_ready = false;
@@ -591,15 +599,15 @@ static void dashboard_service(void)
         (void)snprintf(line[1], sizeof line[1], "RTC_GET/SET");
     }
     (void)snprintf(line[1], sizeof line[1], "%s",
-                   (display_page == PAGE_JOYSTICK) ? "JOYSTICK" :
+                   (display_page == PAGE_JOYSTICK) ? "JOYS" :
                    (display_page == PAGE_DATE) ? "DATE" :
-                   (display_page == PAGE_CAPTURE) ? "CAPTURE" :
-                   (display_page == PAGE_RGB) ? "RGB" : "WHEEL");
+                   (display_page == PAGE_CAPTURE) ? "CAPT" :
+                   (display_page == PAGE_RGB) ? "RGB" : "WHEL");
     if (adc_ready && adc_capture_get_latest(&vrx, &vry)) {
         joystick_sample_ready = true;
         (void)snprintf(line[2], sizeof line[2], "X:%04u Y:%04u",
                        (unsigned int)vrx, (unsigned int)vry);
-        /* The board orientation swaps the joystick axes for the on-screen X/Y. */
+        // La orientación de la placa intercambia los ejes del joystick en pantalla.
         x_delta = (vry > 2048U) ? (uint32_t)(vry - 2048U) : (uint32_t)(2048U - vry);
         y_delta = (vrx > 2048U) ? (uint32_t)(vrx - 2048U) : (uint32_t)(2048U - vrx);
     } else if (adc_ready && adc_capture_is_busy()) {
@@ -662,7 +670,7 @@ static void dashboard_service(void)
     }
     oled_sh1106_clear();
     oled_sh1106_write_text(0U, 1U, line[0]);
-    oled_sh1106_write_text(64U, 1U, line[1]);
+    oled_sh1106_write_text(88U, 1U, line[1]);
     for (index = 0U; index < 128U; index++) {
         oled_sh1106_draw_pixel(index, 13U);
     }
@@ -730,10 +738,10 @@ static void joystick_button_service(void)
     uint32_t now = HAL_GetTick();
     bool edge_seen;
 
-    __disable_irq();
-    edge_seen = button_irq_pending;
-    button_irq_pending = false;
-    __enable_irq();
+    __disable_irq(); //Entra a una sección crítica para leer y limpiar la bandera de forma consistente.
+    edge_seen = button_irq_pending; //Guarda localmente si la ISR registró una nueva pulsación.
+    button_irq_pending = false; //Limpia la bandera para que pueda señalar el siguiente flanco.
+    __enable_irq(); //Termina la sección crítica y permite atender nuevas interrupciones.
 
     if (edge_seen && !button_pressed) {
         button_edge_tick = now;

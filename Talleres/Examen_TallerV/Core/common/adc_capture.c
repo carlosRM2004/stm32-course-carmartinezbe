@@ -1,4 +1,4 @@
-/* Core/common/adc_capture.c — ADC1 scans PA4/PA1 on TIM2 TRGO into 512 samples */
+// Configura la captura ADC de PA4/PA1 disparada por TIM2 y transferida por DMA.
 #include <stdio.h>
 #include "stm32f4xx_hal.h"
 #include "adc_capture.h"
@@ -13,8 +13,8 @@
 
 typedef enum {
     ADC_MODE_STOPPED = 0U,
-    ADC_MODE_JOYSTICK,
-    ADC_MODE_CAPTURE
+    ADC_MODE_JOYSTICK, // Nombra una opción de este enum.
+    ADC_MODE_CAPTURE // Nombra una opción de este enum.
 } adc_mode_t;
 
 static ADC_HandleTypeDef hadc1;
@@ -65,7 +65,7 @@ static bool timer_set_rate(uint32_t samples_per_second, bool capture_rate)
     __HAL_TIM_SET_PRESCALER(&htim2, prescaler_divisor - 1U);
     __HAL_TIM_SET_AUTORELOAD(&htim2, timer_period - 1U);
     __HAL_TIM_SET_COUNTER(&htim2, 0U);
-    (void)HAL_TIM_GenerateEvent(&htim2, TIM_EVENTSOURCE_UPDATE);
+    (void)HAL_TIM_GenerateEvent(&htim2, TIM_EVENTSOURCE_UPDATE); // Solicita a HAL la operación indicada para el periférico.
     __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
     if (capture_rate) {
         configured_rate_hz = ADC_TIMER_TICK_HZ / timer_period;
@@ -96,7 +96,7 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
     gpio.Pin = GPIO_PIN_1 | GPIO_PIN_4;
     gpio.Mode = GPIO_MODE_ANALOG;
     gpio.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(GPIOA, &gpio);
+    HAL_GPIO_Init(GPIOA, &gpio); // Configura o consulta el periférico GPIO mediante HAL.
 
     hdma_adc1.Instance = DMA2_Stream0;
     hdma_adc1.Init.Channel = DMA_CHANNEL_0;
@@ -114,8 +114,8 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
     }
     __HAL_LINKDMA(hadc, DMA_Handle, hdma_adc1);
     adc_dma_initialized = true;
-    HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 4U, 0U);
-    HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
+    HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 4U, 0U); // Configura o habilita una interrupción mediante HAL y NVIC.
+    HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn); // Configura o habilita una interrupción mediante HAL y NVIC.
 }
 
 bool adc_capture_init(void)
@@ -225,7 +225,7 @@ bool adc_capture_start(void)
     adc_running = true;
     adc_mode = ADC_MODE_CAPTURE;
     if (HAL_TIM_Base_Start(&htim2) != HAL_OK) {
-        (void)HAL_ADC_Stop_DMA(&hadc1);
+        (void)HAL_ADC_Stop_DMA(&hadc1); // Solicita a HAL la operación indicada para el periférico.
         capture_busy = false;
         adc_running = false;
         adc_mode = ADC_MODE_STOPPED;
@@ -236,7 +236,7 @@ bool adc_capture_start(void)
 
 void DMA2_Stream0_IRQHandler(void)
 {
-    HAL_DMA_IRQHandler(&hdma_adc1);
+    HAL_DMA_IRQHandler(&hdma_adc1); // Solicita a HAL la operación indicada para el periférico.
 }
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
@@ -245,7 +245,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
         if (adc_mode == ADC_MODE_JOYSTICK) {
             return;
         }
-        (void)HAL_TIM_Base_Stop(&htim2);
+        (void)HAL_TIM_Base_Stop(&htim2); // Solicita a HAL la operación indicada para el periférico.
         capture_busy = false;
         adc_running = false;
         adc_mode = ADC_MODE_STOPPED;
@@ -296,7 +296,7 @@ bool adc_capture_start_joystick(void)
     if (!adc_initialized || capture_busy || dump_active) {
         return false;
     }
-    (void)HAL_TIM_Base_Stop(&htim2);
+    (void)HAL_TIM_Base_Stop(&htim2); // Solicita a HAL la operación indicada para el periférico.
     if (adc_running && (HAL_ADC_Stop_DMA(&hadc1) != HAL_OK)) {
         return false;
     }
@@ -313,7 +313,7 @@ bool adc_capture_start_joystick(void)
     adc_running = true;
     adc_mode = ADC_MODE_JOYSTICK;
     if (HAL_TIM_Base_Start(&htim2) != HAL_OK) {
-        (void)HAL_ADC_Stop_DMA(&hadc1);
+        (void)HAL_ADC_Stop_DMA(&hadc1); // Solicita a HAL la operación indicada para el periférico.
         adc_running = false;
         adc_mode = ADC_MODE_STOPPED;
         return false;

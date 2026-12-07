@@ -1,4 +1,4 @@
-/* Core/common/oled_sh1106.h — renderer for a 128x64 SH1106 OLED */
+// Interfaz gráfica del OLED SH1106 de 128 por 64 píxeles.
 #ifndef OLED_SH1106_H
 #define OLED_SH1106_H
 
@@ -17,4 +17,4 @@ void oled_sh1106_fill_rect(unsigned int x, unsigned int y,
                            unsigned int width, unsigned int height);
 bool oled_sh1106_refresh(void);
 
-#endif /* OLED_SH1106_H */
+#endif

@@ -1,4 +1,4 @@
-/* Core/common/cmd_parser.h — split a text line into a command and arguments */
+// Tipos e interfaz para interpretar comandos de texto.
 #ifndef CMD_PARSER_H
 #define CMD_PARSER_H
 
@@ -8,28 +8,28 @@
 #define CMD_MAX_ARGS 6U
 
 typedef enum {
-    CMD_HELP,
-    CMD_INFO,
-    CMD_BLINK,
-    CMD_ECHO,
-    CMD_MCO_SOURCE,
-    CMD_MCO_PRESCALER,
-    CMD_RTC_GET,
-    CMD_RTC_SET,
-    CMD_RTC_START,
-    CMD_RTC_STATUS,
-    CMD_ADC_RATE,
-    CMD_ADC_MODE,
-    CMD_ADC_CAPTURE,
-    CMD_ADC_DUMP,
-    CMD_RGB_SET,
-    CMD_RGB_FADE,
-    CMD_RGB_PERIOD,
-    CMD_RGB_STATUS,
-    CMD_RGB_MODE,
-    CMD_RGB_ON,
-    CMD_RGB_OFF,
-    CMD_UNKNOWN
+    CMD_HELP, // Nombra una opción de este enum.
+    CMD_INFO, // Nombra una opción de este enum.
+    CMD_BLINK, // Nombra una opción de este enum.
+    CMD_ECHO, // Nombra una opción de este enum.
+    CMD_MCO_SOURCE, // Nombra una opción de este enum.
+    CMD_MCO_PRESCALER, // Nombra una opción de este enum.
+    CMD_RTC_GET, // Nombra una opción de este enum.
+    CMD_RTC_SET, // Nombra una opción de este enum.
+    CMD_RTC_START, // Nombra una opción de este enum.
+    CMD_RTC_STATUS, // Nombra una opción de este enum.
+    CMD_ADC_RATE, // Nombra una opción de este enum.
+    CMD_ADC_MODE, // Nombra una opción de este enum.
+    CMD_ADC_CAPTURE, // Nombra una opción de este enum.
+    CMD_ADC_DUMP, // Nombra una opción de este enum.
+    CMD_RGB_SET, // Nombra una opción de este enum.
+    CMD_RGB_FADE, // Nombra una opción de este enum.
+    CMD_RGB_PERIOD, // Nombra una opción de este enum.
+    CMD_RGB_STATUS, // Nombra una opción de este enum.
+    CMD_RGB_MODE, // Nombra una opción de este enum.
+    CMD_RGB_ON, // Nombra una opción de este enum.
+    CMD_RGB_OFF, // Nombra una opción de este enum.
+    CMD_UNKNOWN // Nombra una opción de este enum.
 } cmd_id_t;
 
 typedef struct {
@@ -40,7 +40,7 @@ typedef struct {
     bool too_many_args;
 } cmd_t;
 
-/* Splits line in place. Returns false when the line contains no command. */
+// Separa line en el mismo buffer y devuelve false si no encuentra un comando.
 bool cmd_parse(char *line, cmd_t *cmd);
 
 #endif

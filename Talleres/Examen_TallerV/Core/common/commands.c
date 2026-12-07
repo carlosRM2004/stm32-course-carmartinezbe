@@ -1,4 +1,4 @@
-/* Core/common/commands.c — command behavior, separate from UART transport */
+// Valida y ejecuta comandos; app.c se encarga del transporte UART.
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -33,7 +33,7 @@ void commands_execute(const cmd_t *cmd, char *reply, size_t reply_size)
         return;
     }
 
-    switch (cmd->id) {
+    switch (cmd->id) { // Selecciona la rama que corresponda al valor indicado.
     case CMD_HELP:
         (void)snprintf(reply, reply_size,
                        "COMANDOS DISPONIBLES\r\n"

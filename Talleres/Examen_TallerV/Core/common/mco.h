@@ -1,4 +1,4 @@
-/* Core/common/mco.h — configure the MCO1 clock output on PA8 */
+// Interfaz para configurar la salida de reloj MCO1 en PA8.
 #ifndef MCO_H
 #define MCO_H
 
@@ -7,8 +7,8 @@
 
 typedef enum {
     MCO_SOURCE_HSI = 0,
-    MCO_SOURCE_LSE,
-    MCO_SOURCE_PLL
+    MCO_SOURCE_LSE, // Nombra una opción de este enum.
+    MCO_SOURCE_PLL // Nombra una opción de este enum.
 } mco_source_t;
 
 bool mco_set_source(mco_source_t source);

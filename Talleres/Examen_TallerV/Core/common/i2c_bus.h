@@ -1,4 +1,4 @@
-/* Core/common/i2c_bus.h — shared blocking I2C1 access for the RTC and OLED */
+// Interfaz I2C1 compartida por el RTC y la pantalla OLED.
 #ifndef I2C_BUS_H
 #define I2C_BUS_H
 

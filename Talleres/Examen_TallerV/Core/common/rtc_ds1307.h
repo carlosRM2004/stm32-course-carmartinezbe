@@ -1,4 +1,4 @@
-/* Core/common/rtc_ds1307.h — DS1307 date and time access */
+// Tipos e interfaz para leer y configurar fecha y hora del DS1307.
 #ifndef RTC_DS1307_H
 #define RTC_DS1307_H
 

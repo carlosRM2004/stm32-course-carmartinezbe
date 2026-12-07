@@ -1,4 +1,4 @@
-/* Core/common/rtc_ds1307.c — BCD conversion and DS1307 register access */
+// Convierte datos BCD y accede a los registros del RTC DS1307.
 #include <stddef.h>
 #include "i2c_bus.h"
 #include "rtc_ds1307.h"
